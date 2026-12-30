@@ -85,7 +85,16 @@ Each category is prefixed with "Log" when used in code (e.g., `tt::LogDevice`, `
 These dependencies must be made available to `tt-logger` during the CMake configuration. You can achieve this by:
 
 1.  **Defining them in your project first:** Add `fmt` and `spdlog` (e.g., using `CPMAddPackage`, `FetchContent`, `find_package`, etc.) in your main `CMakeLists.txt` *before* adding `tt-logger`. This is the recommended approach for better version control across your project.
-2.  **Letting `tt-logger` fetch them:** If the `fmt::fmt-header-only` and `spdlog::spdlog_header_only` targets are not found, `tt-logger` will attempt to download them using CPM as specified in its `CMakeLists.txt`.
+2.  **Letting `tt-logger` fetch them:** If the `fmt` and `spdlog` targets it needs are not found, `tt-logger` will attempt to download them using CPM as specified in its `CMakeLists.txt`.
+
+Two CMake options choose between the header-only and the compiled version of each library. Compiled libraries make your build faster, because their code is not compiled again in every file that logs.
+
+| Option | Default | `ON` links | `OFF` links |
+|---|---|---|---|
+| `TT_LOGGER_FMT_HEADER_ONLY` | `ON` | `fmt::fmt-header-only` | `fmt::fmt` |
+| `TT_LOGGER_SPDLOG_HEADER_ONLY` | `OFF` | `spdlog::spdlog_header_only` | `spdlog::spdlog` |
+
+If you add `spdlog` yourself, configure it to use the same `fmt`: set `SPDLOG_FMT_EXTERNAL_HO` when `TT_LOGGER_FMT_HEADER_ONLY` is `ON`, or `SPDLOG_FMT_EXTERNAL` when it is `OFF`.
 
 ## Building
 
