@@ -3,13 +3,28 @@ project(tt-logger VERSION 1.1.9 LANGUAGES CXX)
 
 include(GNUInstallDirs)
 
-option(TT_LOGGER_SPDLOG_HEADER_ONLY
+option(
+    TT_LOGGER_SPDLOG_HEADER_ONLY
     "Use spdlog in header-only mode. When OFF (default), links against the compiled spdlog library for significantly faster build times."
     OFF
 )
+option(
+    TT_LOGGER_FMT_HEADER_ONLY
+    "Use fmt in header-only mode. When OFF, links against the compiled fmt library for faster build times."
+    ON
+)
+
+if(TT_LOGGER_FMT_HEADER_ONLY)
+    set(_tt_logger_fmt_target fmt::fmt-header-only)
+    set(_tt_logger_spdlog_fmt_option "SPDLOG_FMT_EXTERNAL_HO ON")
+else()
+    set(_tt_logger_fmt_target fmt::fmt)
+    set(_tt_logger_spdlog_fmt_option "SPDLOG_FMT_EXTERNAL ON")
+endif()
+message(STATUS "tt-logger: using fmt target ${_tt_logger_fmt_target}")
 
 include(cmake/CPM.cmake)
-if(NOT TARGET fmt::fmt-header-only)
+if(NOT TARGET ${_tt_logger_fmt_target})
     cpmaddpackage(NAME fmt GITHUB_REPOSITORY fmtlib/fmt GIT_TAG 11.1.4)
 endif()
 
@@ -19,7 +34,7 @@ if(NOT TARGET spdlog::spdlog AND NOT TARGET spdlog::spdlog_header_only)
         GITHUB_REPOSITORY gabime/spdlog
         VERSION 1.15.2
         OPTIONS
-            "SPDLOG_FMT_EXTERNAL_HO ON"
+            "${_tt_logger_spdlog_fmt_option}"
             "SPDLOG_INSTALL ON"
     )
 endif()
@@ -60,7 +75,7 @@ endif()
 
 target_link_libraries(
     ${PROJECT_NAME}
-    INTERFACE ${_tt_logger_spdlog_target} fmt::fmt-header-only
+    INTERFACE ${_tt_logger_spdlog_target} ${_tt_logger_fmt_target}
 )
 
 option(TT_LOGGER_INSTALL "Configure for installation" OFF)
